@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="version" content="1.1">
+<meta name="version" content="1.2">
 <meta name="description" content="호흡 운동 모형을 직접 만들어 고무 막을 당기고 컵을 눌러 보며, 흉강의 부피와 압력, 공기의 이동을 우리 몸과 견주어 알아보는 가상실험실">
 <meta property="og:title" content="송쌤과학 가상실험실 | 호흡 운동의 원리">
 <meta property="og:description" content="당기면 들어온다 — 고무 막을 끄는 만큼 풍선이 부풀어요">
@@ -367,6 +367,8 @@ figure.mini{margin:0;position:sticky;top:8px;border:1px solid var(--line-1);bord
 .hintp,.modelp,.revp{margin-top:8px;padding:10px 12px;border-radius:var(--r-2);font:400 15px/1.65 var(--font-ui)}
 .hintp{background:var(--warn-soft)}
 .hintp p,.modelp p{margin:0}
+.hintp .hint-more{margin-top:8px}
+.hintp .hint2{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-1);outline:none}
 .hintp small{display:block;margin-top:4px;color:var(--text-2);font-size:12px}
 .modelp{background:var(--ok-soft)}
 .modelp h4,.revp h4{margin:0 0 4px;font:800 13px/1.3 var(--font-ui)}
@@ -525,6 +527,24 @@ figure.mini{margin:0;position:sticky;top:8px;border:1px solid var(--line-1);bord
 .dh-arrow .head{fill:#0F4C8A;stroke:#fff;stroke-opacity:.85;stroke-width:1.5}
 @keyframes dhFlow{to{stroke-dashoffset:-14}}
 @media (prefers-reduced-motion:reduce){.dh-arrow .line{animation:none}}
+
+/* ── 6-3 추가: 쓸개즙 · 물 · 무기염류 · 암죽관 표식 (6-3 설계서 8절, 2026-12-24). 6-7이 이어 쓴다.
+   영양소 · 소화효소 색은 6-1 · 6-2 블록의 것을 그대로 쓴다. 색만으로 나누지 않고 모양(홈 없는 캡슐 · 물결 · 마름모 · 가운데 막대)과 이름을 늘 함께 쓴다 ── */
+:root{ --dj-bile:#66700F; --dj-water:#1F6FA8; --dj-mineral:#56677A; --dj-lacteal:#7D6A1F; }
+:root[data-theme="dark"]{ --dj-bile:#C9D46A; --dj-water:#8CC8F0; --dj-mineral:#B8C4CF; --dj-lacteal:#E3CF7A; }
+
+/* ── 6-6 추가: 물 · 무기염류 표식, 확대 창의 두 칸과 벽, 관 속 액체 · 오줌, 검사지 색 (6-6 설계서 8절, 2026-12-24). 6-7이 이어 쓴다.
+   두 테마 공통(밝은 판과 그림 위에서만 쓴다). 색만으로 나누지 않고 모양(빈 고리 · 십자) · 자리 · 단계 글자를 늘 함께 쓴다 ── */
+:root{
+  --kd-water:#1F7FA8; --kd-salt:#5B6770; --kd-blood-bg:#F6DCDD; --kd-fluid-bg:#F7EFC2; --kd-wall:#B06F66;
+  --kd-filtrate:#E6CF62; --kd-urine:#C9920E; --kd-strip:#F3F1EA;
+  --kd-glu-0:#9ADBD2; --kd-glu-1:#93A135; --kd-glu-2:#74431D;
+  --kd-pro-0:#F2E07A; --kd-pro-1:#98B83A; --kd-pro-2:#3A8257;
+}
+
+/* ── 6-7 추가: 에너지 표시 칸 · 멈춘 기관계 (6-7 설계서 8절, 2026-12-24). 불꽃 · 번개 꼴을 쓰지 않고 칸 수와 글자를 늘 함께 쓴다 ── */
+:root{ --cr-energy:#E8891A; --cr-energy-line:#7A4300; --cr-energy-off:rgba(120,120,120,.35); --cr-stop:#6B7480; }
+:root[data-theme="dark"]{ --cr-energy:#FFA63D; --cr-energy-line:#3A2100; --cr-stop:#A8B2BD; }
 
 /* 호흡 운동의 원리(정식판) — 장면 색은 unit6.css 「6-5 추가」, 여기에는 배치와 실험실 규칙만(상단 막대 규칙 없음) */
 :root[data-theme="dark"]{--accent:#F28B74;--accent-strong:#FFB3A1;--accent-soft:#3A221F;--on-accent:#1C0B07;--focus:#FFB3A1;--halo:#0e1a27;--ghost:#e8eff5}
@@ -1040,6 +1060,7 @@ const SS = (() => {
     store.set('screen', id);
     if (CFG.onScreen) CFG.onScreen(id, prev);
     fitTop();   // 고른 탭은 굵은 글자라 폭이 바뀜
+    if (prev !== id) { const mn = document.querySelector('main.app'); if (mn) mn.scrollTop = 0; }   // 휴대폰: 앞 탭에서 굴린 자리가 남지 않게
     if (CFG.onResize) requestAnimationFrame(CFG.onResize);
   }
   function tabBadge(id, text) {
@@ -1618,8 +1639,9 @@ svg .drag-target.drag-over{stroke-dasharray:none;stroke-width:3}
   return { make, history, coach, get active() { return active; } };
 })();
 
-/* ═══════ 송쌤과학 중2 가상실험실 공통 부품 v3.0 — 탐구 질문 (전역 Quest, §9) ═══════
+/* ═══════ 송쌤과학 중2 가상실험실 공통 부품 v3.1 — 탐구 질문 (전역 Quest, §9) ═══════
    shell_v3.js(SS) 다음에 넣는다. SS.init을 부른 뒤에 Quest.create를 부른다(store가 실험실 id를 알아야 한다).
+   v3.1: 힌트 글에 「<br><b>그래도 어렵다면</b>」이 있으면 그 뒤는 ‘한 단계 더 보기’를 눌러야 보인다(한 번에 다 보이면 단계로 좁혀지지 않음).
    정책: 힌트는 잠그지 않음 · min자 이상 쓰면 모범 답안 단추 활성 · 확인창 · 열면 처음 답안 readonly 잠금 + 다시 쓰기 칸.
    const quest = Quest.create({ mount, key:'q', min:20, lead, questions:[{id,title,q,hint,model}], minis:{[id]:{title,how,ar,make,controls,act,sync}}, onProgress, onReport });
    반환: { render(), step(dt), progress(), items(), data(), wipe(), figSvg(qid), questions, open(qid) } */
@@ -1639,6 +1661,11 @@ const Quest = (() => {
     const progress = () => Q.filter(q => len(answers[q.id]) >= MIN).length;
 
     /* ── 그리기 ── */
+    function hintHtml(q) {
+      const m = String(q.hint).split(/\s*<br>\s*(?=<b>그래도 어렵다면<\/b>)/);
+      if (m.length < 2) return `<p>${q.hint}</p>`;
+      return `<p>${m[0]}</p><button type="button" class="btn small hint-more" data-hint2="${q.id}" aria-controls="${P}hint2-${q.id}">한 단계 더 보기</button><p class="hint2" id="${P}hint2-${q.id}" tabindex="-1" hidden>${m.slice(1).join('<br>')}</p>`;
+    }
     function cardHtml(q, i) {
       const M = minis[q.id], id = q.id;
       return `<details class="qcard" id="${P}card-${id}" data-q="${id}" ${i === 0 ? 'open' : ''}>
@@ -1652,7 +1679,7 @@ const Quest = (() => {
           <textarea id="${P}ans-${id}" data-ans="${id}" rows="5" placeholder="관찰한 내용을 바탕으로 내 문장으로 설명해 보세요. (두세 문장이면 충분합니다)"></textarea>
           <div class="arow"><span class="cnt num" id="${P}cnt-${id}">0자</span><span class="lockline" id="${P}lk-${id}" hidden>🔒 처음 답안은 그대로 남겨 두었어요. 아래 다시 쓰기 칸에 새로 정리해 보세요.</span></div>
           <div class="abtns"><button class="btn small" data-hint="${id}" aria-expanded="false" aria-controls="${P}hint-${id}">💡 힌트 보기</button><button class="btn small" data-model="${id}" aria-controls="${P}model-${id}">📖 모범 답안 보기</button></div>
-          <div class="hintp" id="${P}hint-${id}" hidden><p>${q.hint}</p><small>힌트는 답안을 잠그지 않아요.</small></div>
+          <div class="hintp" id="${P}hint-${id}" hidden>${hintHtml(q)}<small>힌트는 답안을 잠그지 않아요.</small></div>
           <div class="modelp" id="${P}model-${id}" hidden><h4>모범 답안 · 이렇게 쓰면 좋아요</h4><p>${q.model}</p></div>
           <div class="revp" id="${P}revp-${id}" hidden><h4>✏️ 모범 답안을 보고 다시 쓰기</h4><p class="revnote">처음 쓴 답안은 그대로 남습니다. 모범 답안과 견주어 빠뜨린 내용을 채워 내 문장으로 다시 정리해 보세요.</p>
             <textarea id="${P}rv-${id}" data-rv="${id}" rows="4" placeholder="모범 답안에서 새로 알게 된 내용을 넣어 다시 써 보세요." aria-label="${i + 1}번 다시 쓴 답안"></textarea><span class="cnt num" id="${P}rcnt-${id}">0자</span></div>
@@ -1776,6 +1803,7 @@ const Quest = (() => {
         if (!p.hidden && !hints[d.hint]) { hints[d.hint] = true; store.set(SK.hints, hints); syncCard(d.hint); }
         return;
       }
+      if (d.hint2) { const p = $m(`#${P}hint2-${d.hint2}`); p.hidden = false; t.hidden = true; p.focus({ preventScroll: true }); return; }
       if (d.model) { askModel(d.model); return; }
       if (t.hasAttribute('data-mini-reset')) { const f = t.closest('.mini'); if (f) miniReset(f.dataset.q); return; }
       if (d.mini && t.tagName === 'BUTTON') { const f = t.closest('.mini'); if (f) miniAct(f.dataset.q, d.mini, d.v != null ? d.v : null, t); return; }
@@ -2754,24 +2782,24 @@ const FINDS = { sealed: ['틈을 막고 막을 당겼을 때', '당기면 풍선
 
 const theory = () => `
   <article class="tcard" data-card="in"><h3>숨을 들이쉴 때(들숨)</h3><figure data-fig="in"></figure>
-    <ol class="tb-list"><li><b>갈비뼈가 올라가고 가로막이 내려간다.</b></li><li>흉강(가슴 속 공간)의 부피가 커진다.</li><li>${LUNG1}의 부피가 커지고 ${LUNG} 안의 압력이 대기압보다 낮아진다.</li><li>공기가 몸 밖에서 ${LUNG}로 들어온다.</li></ol>
+    <ol class="tb-list"><li><b>갈비뼈가 올라가고 가로막이 내려가요.</b></li><li>흉강(가슴 속 공간)의 부피가 커져요.</li><li>${LUNG1}의 부피가 커지고 ${LUNG} 안의 압력이 대기압보다 낮아져요.</li><li>공기가 몸 밖에서 ${LUNG}로 들어와요.</li></ol>
     <p>흉강의 부피가 커지면 흉강의 압력이 낮아져 ${LUNG}가 부풀고, ${LUNG} 안의 압력도 대기압보다 낮아져요.</p>
     <p class="link">${LUNG}에는 근육이 없어 스스로 커지지 못해요. 갈비뼈와 가로막이 움직여 흉강의 부피가 변할 뿐이에요.</p></article>
   <article class="tcard" data-card="out"><h3>숨을 내쉴 때(날숨)</h3><figure data-fig="out"></figure>
-    <ol class="tb-list"><li><b>갈비뼈가 내려가고 가로막이 올라간다.</b></li><li>흉강의 부피가 작아진다.</li><li>${LUNG}의 부피가 작아지고 ${LUNG} 안의 압력이 대기압보다 높아진다.</li><li>공기가 ${LUNG}에서 몸 밖으로 나간다.</li></ol>
+    <ol class="tb-list"><li><b>갈비뼈가 내려가고 가로막이 올라가요.</b></li><li>흉강의 부피가 작아져요.</li><li>${LUNG}의 부피가 작아지고 ${LUNG} 안의 압력이 대기압보다 높아져요.</li><li>공기가 ${LUNG}에서 몸 밖으로 나가요.</li></ol>
     <p>흉강의 부피가 작아지면 흉강의 압력이 높아져 ${LUNG}가 줄어들고, ${LUNG} 안의 압력도 대기압보다 높아져요.</p></article>
   <article class="tcard" data-card="boyle"><h3>부피가 커지면 압력이 낮아져요</h3>
-    <p>중1 「기체의 압력과 부피」에서 배운 내용이에요. 온도가 일정할 때 닫힌 통 속 기체는 부피가 커지면 압력이 낮아지고, 부피가 작아지면 압력이 높아진다.</p>
-    <p>공기는 압력이 높은 쪽에서 낮은 쪽으로 움직인다. 그래서 통 안의 압력이 대기압보다 낮아지면 바깥 공기가 빨대로 들어와 풍선이 부푼다.</p>
-    <details class="more"><summary>더 알아보기</summary><p>온도와 기체의 양이 일정하면 압력 × 부피 = 일정하다(보일 법칙).</p></details></article>
+    <p>중1 「기체의 압력과 부피」에서 배운 내용이에요. 온도가 일정할 때 닫힌 통 속 기체는 부피가 커지면 압력이 낮아지고, 부피가 작아지면 압력이 높아져요.</p>
+    <p>공기는 압력이 높은 쪽에서 낮은 쪽으로 움직여요. 그래서 통 안의 압력이 대기압보다 낮아지면 바깥 공기가 빨대로 들어와 풍선이 부풀어요.</p>
+    <details class="more"><summary>더 알아보기</summary><p>온도와 기체의 양이 일정하면 압력 × 부피 = 일정해요(보일 법칙).</p></details></article>
   <article class="tcard" data-card="pair"><h3>모형과 우리 몸</h3>
     <ul class="tb-list"><li>고무풍선 ↔ <b>${LUNG}</b></li><li>Y자 빨대 ↔ <b>숨관·숨관가지</b></li><li>고무 막 ↔ <b>가로막</b></li><li>컵 속 공간 ↔ <b>흉강</b></li><li>컵 벽 ↔ <b>갈비뼈</b></li></ul>
     <p style="margin-top:10px"><b>모형과 실제는 달라요</b></p><ul class="tb-list">${LIMITS.map(l => `<li>${l.t}</li>`).join('')}</ul></article>
   <article class="tcard" data-card="alveoli"><h3>허파꽈리와 기체 교환</h3><figure data-fig="cluster"></figure>
-    <p>${LUNG}는 수많은 허파꽈리로 이루어져 공기와 닿는 표면적이 매우 넓다.</p>
+    <p>${LUNG}는 수많은 허파꽈리로 이루어져 공기와 닿는 표면적이 매우 넓어요.</p>
     <ul class="tb-list"><li><b>허파꽈리와 모세혈관</b> — 산소는 허파꽈리 → 혈액, 이산화 탄소는 혈액 → 허파꽈리</li><li><b>조직 세포와 모세혈관</b> — 산소는 혈액 → 조직 세포, 이산화 탄소는 조직 세포 → 혈액</li></ul>
-    <p>기체는 많은 쪽에서 적은 쪽으로 퍼져 나간다. 혈액은 멈추지 않고 흐르므로 기체 교환도 끊임없이 일어난다.</p>
-    <p>그래서 허파꽈리를 지나온 혈액은 <b>산소가 많은 혈액</b>이 되고, 조직 세포를 지나온 혈액은 <b>산소가 적은 혈액</b>이 된다.</p></article>`;
+    <p>기체는 많은 쪽에서 적은 쪽으로 퍼져 나가요. 혈액은 멈추지 않고 흐르므로 기체 교환도 끊임없이 일어나요.</p>
+    <p>그래서 허파꽈리를 지나온 혈액은 <b>산소가 많은 혈액</b>이 돼요. 조직 세포를 지나온 혈액은 <b>산소가 적은 혈액</b>이 돼요.</p></article>`;
 
 const HELP = {
   how: `<ul><li><b>01 모형 만들기</b> — 재료를 끌어 차례대로 끼우고(또는 ‘끼우기’), 고무 막의 매듭을 아래로 끌거나 컵 벽을 안쪽으로 눌러요. 손을 떼면 돌아가요.</li>
@@ -2791,17 +2819,17 @@ const HELP = {
 
 const QUESTIONS = [
   { id: 'q1', title: '고무 막을 당길 때와 놓을 때',
-    q: '호흡 운동 모형에서 고무 막을 아래로 당겼을 때와 놓았을 때, 작은 고무풍선의 크기와 통 안의 압력 표시, 공기가 움직이는 방향이 각각 어떻게 되는지 관찰한 대로 쓰세요.',
-    hint: '<b>먼저</b> 간이 실험에서 ‘당겨서 잡기’를 누르고 작은 고무풍선의 크기와 ‘통 안의 압력’ 표시를 보세요. ‘공기 흐름’도 켜 보세요. 그다음 ‘놓기’를 눌러 다시 보세요.<br><b>그래도 어렵다면</b> 「당기면 풍선은 ___, 압력 표시는 ___, 공기는 ___ 쪽으로」처럼 본 것을 차례로 써 보세요.',
-    model: '고무 막을 아래로 당기면 통 안의 압력 표시가 <mark>‘대기압보다 낮음’</mark>으로 바뀌고, 공기가 빨대를 지나 <mark>들어와</mark> 작은 고무풍선이 <mark>부풀었다</mark>. 고무 막을 놓으면 압력 표시가 <mark>‘대기압보다 높음’</mark>으로 바뀌고, 공기가 <mark>빠져나가</mark> 고무풍선이 <mark>줄어들었다</mark>.' },
+    q: '호흡 운동 모형의 고무 막을 아래로 당기는 순간과 놓는 순간을 견주어 보세요. 작은 고무풍선의 크기, 통 안의 압력 표시, 공기가 움직이는 방향은 각각 어떻게 되나요?',
+    hint: '<b>먼저</b> 간이 실험에서 ‘당겨서 잡기’를 누르고 작은 고무풍선의 크기와 ‘통 안의 압력’ 표시를 보세요. ‘공기 흐름’도 켜 보세요. 그다음 ‘놓기’를 눌러 다시 보세요. 압력 표시는 잠깐 바뀌었다가 돌아오니, 놓쳤으면 다시 해 보세요.<br><b>그래도 어렵다면</b> 「당기면 풍선은 ___, 압력 표시는 ___, 공기는 ___ 쪽으로」처럼 본 것을 차례로 써 보세요.',
+    model: '고무 막을 아래로 당기면 통 안의 압력 표시가 <mark>‘대기압보다 낮음’</mark>으로 바뀌고, 공기가 빨대를 지나 <mark>들어와</mark> 작은 고무풍선이 <mark>부풀었다</mark>. 고무 막을 놓으면 압력 표시가 <mark>‘대기압보다 높음’</mark>으로 바뀌고, 공기가 <mark>빠져나가</mark> 고무풍선이 <mark>줄어들었다</mark>. 공기가 다 드나들면 압력 표시는 다시 ‘대기압과 같음’이 된다.' },
   { id: 'q2', title: '흉강의 부피와 공기의 이동',
     q: `숨을 들이쉴 때와 내쉴 때를 견주어, 흉강의 부피가 변하면 ${LUNG} 안의 압력과 공기의 이동이 어떻게 달라지는지 설명하세요.`,
     hint: `<b>먼저</b> ‘들이쉬기’를 누르고 가로막, ${LUNG}의 크기, ‘${LUNG} 안의 압력’ 표시, 공기 점을 차례로 보세요. ‘내쉬기’도 똑같이 보세요.<br><b>그래도 어렵다면</b> 「흉강의 부피가 커지면 ${LUNG} 안의 압력은 ___, 그래서 공기는 ___」로 시작해 보세요.`,
-    model: `흉강의 부피가 커지면 ${LUNG} 안의 압력이 대기압보다 <mark>낮아져</mark> 공기가 <mark>몸 밖에서 ${LUNG}로</mark> 들어오고, 흉강의 부피가 작아지면 ${LUNG} 안의 압력이 대기압보다 <mark>높아져</mark> 공기가 <mark>${LUNG}에서 몸 밖으로</mark> 나간다. 들숨 때는 갈비뼈가 올라가고 가로막이 내려가 흉강의 부피가 커지고, 날숨 때는 그 반대이다. ${LUNG}에는 근육이 없어 스스로 커지거나 작아지지 못한다.` },
+    model: `흉강의 부피가 커지면 ${LUNG} 안의 압력이 대기압보다 <mark>낮아져</mark> 공기가 <mark>몸 밖에서 ${LUNG}로</mark> 들어오고, 흉강의 부피가 작아지면 ${LUNG} 안의 압력이 대기압보다 <mark>높아져</mark> 공기가 <mark>${LUNG}에서 몸 밖으로</mark> 나간다. 들숨 때는 갈비뼈가 올라가고 가로막이 내려가 흉강의 부피가 커지고, 날숨 때는 그 반대이다.` },
   { id: 'q3', title: `${LUNG}가 수많은 허파꽈리로 이루어져 좋은 점`,
-    q: `큰 원 하나의 테두리는 37.7 cm, 작은 원 7개로 나누면 합이 88.0 cm였습니다. 19개로 더 잘게 나누면 합이 어떻게 될지 예측하고 확인한 뒤, ${LUNG}가 수많은 허파꽈리로 이루어져 있으면 좋은 점을 쓰세요.`,
+    q: `큰 원 하나의 테두리는 37.7 cm, 작은 원 7개로 나누면 합이 88.0 cm였습니다. 19개로 더 잘게 나누면 합이 어떻게 될지 예측하고 확인하세요. 이 결과로, ${LUNG}가 수많은 허파꽈리로 이루어져 있으면 좋은 점을 쓰세요.`,
     hint: '<b>먼저</b> 예측을 고르고 ‘모두 펴기’를 눌러 37.7 cm, 88.0 cm와 견주어 보세요.<br><b>그래도 어렵다면</b> 테두리는 공기와 닿는 면을 뜻해요. 닿는 면이 넓어지면 기체 교환이 어떻게 될지 생각해 보세요.',
-    model: `19개로 나누면 테두리 길이의 합이 <mark>143.3 cm</mark>로 더 길어진다. 같은 공간을 잘게 나눌수록 테두리, 곧 표면적이 넓어지기 때문이다. ${LUNG}가 수많은 허파꽈리로 이루어져 있으면 공기와 닿는 <mark>표면적이 넓어</mark> <mark>기체 교환이 효율적으로</mark> 일어난다.` },
+    model: `19개로 나누면 테두리 길이의 합이 <mark>143.3 cm</mark>로 더 길어진다. 같은 공간을 잘게 나눌수록 테두리 길이의 합이 길어진다. 이처럼 ${LUNG}가 수많은 허파꽈리로 이루어져 있으면 공기와 닿는 <mark>표면적이 넓어</mark> <mark>기체 교환이 효율적으로</mark> 일어난다.` },
 ];
 const PREDICT = [['up', '더 길어진다'], ['same', '같다'], ['down', '더 짧아진다']];
 
@@ -2819,7 +2847,7 @@ const WORKSHEET = {
 };
 
 /* ───────── 호흡 운동의 원리(정식판) — 01 모형 만들기 · 02 모형과 몸 · 03 허파꽈리 · 04 탐구 질문 ───────── */
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.2';
 const APP_DATE = '2026-12-24';
 const { $, $$, icon, toast, announce, store, esc, REDUCED } = SS;
 const BC = BoyleChamber, M = Model;
@@ -3300,7 +3328,7 @@ const b3 = (() => {
     hits.forEach((h, i) => { const on = S.sf[n].includes(i); h.el.setAttribute('aria-label', `작은 원 ${i + 1}번 — ${on ? '테두리를 폈어요' : '눌러서 테두리 펴기'}`); h.el.setAttribute('aria-disabled', String(on)); });
     setH($('#sSum'), c ? `테두리 길이의 합 <b class="num">${sum}</b> <span class="unit">cm</span>` : '테두리 길이의 합 <b class="num">–</b>');
     setT(sumL.t, c ? `합 ${sum} cm` : ''); setT($('#sAll'), sf.done ? '다시 감기' : '모두 펴기');
-    say4(!c ? TEXT.surf.first : !sf.done ? `${n}개 가운데 ${c}개를 폈어요. 나머지 원도 눌러 보세요.` : n === 1 ? '큰 원 하나의 테두리 길이는 37.7 cm예요. 3개, 7개로 나누면 어떻게 될까요?' : `${n}개로 나누니 테두리 길이의 합이 37.7 cm에서 ${sum} cm로 늘었어요.`);
+    say4(!c ? TEXT.surf.first : !sf.done ? `${n}개 가운데 ${c}개를 폈어요. 나머지 원도 눌러 보세요.` : n === 1 ? '큰 원 하나의 테두리 길이는 37.7 cm예요. 3개, 7개로 나누면 어떻게 될까요?' : `${n}개로 나누니 테두리 길이의 합이 37.7 cm에서 ${sum} cm로 늘었어요.${sf.done ? ` 이렇게 잘게 나뉘면 ${LUNG}에 무엇이 좋을까요? 04 탐구 질문에서 내 말로 써 보세요.` : ''}`);
   }
   $('#sAll').onclick = () => { recent = 'surf'; if (sf.done) { S.sf[sf.n] = []; sf.build(sf.n, []); } else sf.openAll(); syncSurf(); };
   $('#labAlv').addEventListener('click', e => { const b = e.target.closest('[data-side],[data-n]'); if (!b) return; if (b.dataset.side) setSide(b.dataset.side); else buildN(+b.dataset.n); });
