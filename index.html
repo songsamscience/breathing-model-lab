@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="version" content="1.2">
+<meta name="version" content="1.21">
 <meta name="description" content="호흡 운동 모형을 직접 만들어 고무 막을 당기고 컵을 눌러 보며, 흉강의 부피와 압력, 공기의 이동을 우리 몸과 견주어 알아보는 가상실험실">
 <meta property="og:title" content="송쌤과학 가상실험실 | 호흡 운동의 원리">
 <meta property="og:description" content="당기면 들어온다 — 고무 막을 끄는 만큼 풍선이 부풀어요">
@@ -1131,7 +1131,7 @@ const SS = (() => {
       <h3>기록과 개인정보</h3><p>정보는 서버로 전송되지 않아요. 기본적으로 현재 브라우저 세션에서만 사용하며, ‘이 기기에서 이어하기’를 선택한 경우에만 이 기기에 저장됩니다. 테마 설정만 이 기기에 남아요.</p>
       <div class="dialog-actions start"><button class="btn" id="swapStudent">${icon('reset')}<span>학생 바꾸기</span></button><button class="btn ghost" id="wipeAll">${icon('trash')}<span>모든 데이터 초기화</span></button></div>
       <h3>출처와 제작</h3>${h.source}
-      <div class="brandblock">🧪 송쌤과학 (Song Ssaem Science)<br>ⓒ 2026 송세호 | 아주중학교<br>📺 YouTube: <a href="${CHANNELS.yt}" target="_blank" rel="noopener noreferrer" aria-label="송쌤과학 유튜브 채널 (새 창)">@songsamscience</a>&nbsp; 📷 Instagram: <a href="${CHANNELS.ig}" target="_blank" rel="noopener noreferrer" aria-label="송쌤과학 인스타그램 (새 창)">@songsamscience</a><br>⚠ 무단 복제·상업적 이용 금지</div>
+      <div class="brandblock">🧪 송쌤과학 (Song Ssaem Science)<br>ⓒ 2026 송세호<br>📺 YouTube: <a href="${CHANNELS.yt}" target="_blank" rel="noopener noreferrer" aria-label="송쌤과학 유튜브 채널 (새 창)">@songsamscience</a>&nbsp; 📷 Instagram: <a href="${CHANNELS.ig}" target="_blank" rel="noopener noreferrer" aria-label="송쌤과학 인스타그램 (새 창)">@songsamscience</a><br>⚠ 무단 복제·상업적 이용 금지</div>
       <p class="ver-line">v${CFG.version} · ${CFG.date}</p></div>`, {
       onOpen: () => {
         const hr = $('#helpReport'); if (hr) hr.onclick = () => openReport();
@@ -1934,7 +1934,7 @@ const Report = (() => {
   }
 
   /* ── 인쇄물 ── */
-  function pvFoot() { return `<footer class="pv-foot">🧪 송쌤과학 (Song Ssaem Science) · ⓒ 2026 송세호 | 아주중학교 · 📺 YouTube @songsamscience · 📷 Instagram @songsamscience · ⚠ 무단 복제·상업적 이용 금지<br>유튜브에서 더 보기: ${CHANNELS.yt}</footer>`; }
+  function pvFoot() { return `<footer class="pv-foot">🧪 송쌤과학 (Song Ssaem Science) · ⓒ 2026 송세호 · 📺 YouTube @songsamscience · 📷 Instagram @songsamscience · ⚠ 무단 복제·상업적 이용 금지<br>유튜브에서 더 보기: ${CHANNELS.yt}</footer>`; }
   const fig = (q, id) => { const s = q.figSvg(id); return s ? `<div class="pv-fig">${s}</div>` : ''; };
   function reportHtml(o) {
     const s = SS.student(), q = C.quest;
@@ -2847,8 +2847,8 @@ const WORKSHEET = {
 };
 
 /* ───────── 호흡 운동의 원리(정식판) — 01 모형 만들기 · 02 모형과 몸 · 03 허파꽈리 · 04 탐구 질문 ───────── */
-const APP_VERSION = '1.2';
-const APP_DATE = '2026-12-24';
+const APP_VERSION = '1.21';
+const APP_DATE = '2027-01-02';
 const { $, $$, icon, toast, announce, store, esc, REDUCED } = SS;
 const BC = BoyleChamber, M = Model;
 const T = M.TERMS;
